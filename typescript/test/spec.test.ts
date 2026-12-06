@@ -9,6 +9,7 @@ import {
     sqlRange, toBytes, toHex, toInt, toUnixMs,
 } from "../src/index.ts";
 import { build, formatHex } from "../src/core/generator.ts";
+import { deriveNodeId } from "../src/core/platform.ts";
 
 interface Vectors {
     encode: { unix_ms: number; ns_rem: number; sequence: number; node_id: number; entropy: number; sub_ms: number; uuid: string }[];
@@ -21,6 +22,7 @@ interface Vectors {
     compare: { a: string; b: string; result: number }[];
     sql_range: { start_ms: number; end_ms: number; lower: string; upper: string }[];
     between_times: { start_ms: number; end_ms: number; n: number; timestamps_ms: number[] }[];
+    node_id: { seed: string; node_id: number }[];
 }
 
 const vectors = JSON.parse(
@@ -116,5 +118,13 @@ test("between_times", () => {
     for (const v of vectors.between_times) {
         const ids = betweenTimes(v.start_ms, v.end_ms, v.n);
         assert.deepEqual(ids.map(toUnixMs), v.timestamps_ms, `n=${String(v.n)}`);
+    }
+});
+
+// ── node_id ──────────────────────────────────────────────────────────────────
+
+test("node_id", () => {
+    for (const v of vectors.node_id) {
+        assert.equal(deriveNodeId(v.seed), v.node_id, v.seed);
     }
 });

@@ -9,7 +9,7 @@ from pendulumium import (
     decode, is_valid, is_v7, to_hex, to_int, to_bytes, from_int, from_bytes,
     compare, sql_range, between_times, InvalidUUIDError,
 )
-from pendulumium.core.generator import Pendulumium
+from pendulumium.core.generator import Pendulumium, _derive_node_id
 
 results = []
 
@@ -92,6 +92,11 @@ for v in vectors["between_times"]:
     got = [decode(u)["timestamp_ms"] for u in ids]
     check(f"between_times: n={v['n']} over {v['end_ms'] - v['start_ms']} ms",
           got == v["timestamps_ms"])
+
+# ── node_id ───────────────────────────────────────────────────────────────────
+
+for v in vectors["node_id"]:
+    check(f"node_id: {v['seed']!r}",               _derive_node_id(v["seed"]) == v["node_id"])
 
 # ── print results ─────────────────────────────────────────────────────────────
 

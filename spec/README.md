@@ -27,11 +27,11 @@ sub_ms_ns = (sub_ms * 999_999) // 0xFFF        # decode, approximate ns_rem
 timestamp_ns = unix_ms * 1_000_000 + sub_ms_ns
 ```
 
-A platform with a coarser clock (browsers) still uses this formula on whatever `ns_rem` it can measure.
+A platform with a coarser clock (browsers) still uses this formula on whatever `ns_rem` it can measure. Whole milliseconds must come from the wall clock (`time.time_ns()`, `Date.now()`), so rollback detection sees real clock steps; a monotonic clock may only supply the phase inside the millisecond.
 
 **sequence.** Each generator keeps `last_ms` and `counter`:
 
-- same millisecond as `last_ms`: `counter += 1`
+- same millisecond as `last_ms`: `counter += 1`, and `ns_rem` is raised to the previous ID's `ns_rem` if the clock read lower (sub_ms sits above the sequence, so a lower sub_ms would sort the ID before its predecessor)
 - new millisecond: `counter = 0`
 - `counter` past `0x3FFF`: wait until the clock reaches the next millisecond, then `counter = 0`
 
@@ -80,6 +80,26 @@ This applies to the shared generator (`uuid7`, `batch`, `stream`) and to scoped 
 
 Decoding to a native date type can fail where that type ends (Python `datetime` stops at year 9999; the max 48-bit timestamp is year 10889). The raw fields always decode.
 
+## API names
+
+Each language follows its own naming style. Behavior is the same.
+
+| Python | TypeScript |
+|---|---|
+| `uuid7(as_string, formatted)` | `uuid7({ asString, formatted })` |
+| `batch(n)`, `stream(n)` | `batch(n)`, `stream(n)` |
+| `Pendulumium(node_id).generate()` | `new Pendulumium(nodeId).generate()` |
+| `Pendulumium.stats()`, `.on_clock_rollback(cb)` | `Pendulumium.stats()`, `.onClockRollback(cb)` |
+| `decode()`, `to_datetime()`, `to_unix_ms()` | `decode()`, `toDate()`, `toUnixMs()` |
+| `is_valid()`, `is_v7()`, `compare()`, `sort()` | `isValid()`, `isV7()`, `compare()`, `sort()` |
+| `pretty()`, `check_collisions()`, `find_gaps()` | `pretty()`, `checkCollisions()`, `findGaps()` |
+| `to_hex()`, `to_int()`, `to_bytes()`, `from_int()`, `from_bytes()` | `toHex()`, `toInt()`, `toBytes()`, `fromInt()`, `fromBytes()` |
+| `age()`, `between()`, `from_datetime()`, `from_unix_ms()`, `between_times()` | `age()`, `between()`, `fromDate()`, `fromUnixMs()`, `betweenTimes()` |
+| `sql_range()` | `sqlRange()` |
+| `emit_types()` | `UUIDv7`, `isUUIDv7()`, `asUUIDv7()` exported directly |
+| `bench.run()`, `bench.profile()` | `run()`, `profile()` from `pendulumium/bench` |
+| `ValueError` | `RangeError` |
+
 ## vectors.json
 
 Ints that can pass `2^53` are decimal strings. Sections:
@@ -92,6 +112,7 @@ convert        uuid -> hex, int, bytes (hex)
 compare        a, b -> -1 / 0 / +1
 sql_range      start_ms, end_ms -> lower, upper
 between_times  start_ms, end_ms, n -> unix_ms of each generated ID
+node_id        "<pid>:<hostname>" seed -> node ID
 ```
 
 The Python reference generates the file. When a vector changes, every language changes with it in the same PR.

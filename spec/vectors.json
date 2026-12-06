@@ -381,5 +381,23 @@
         1767139200000
       ]
     }
+  ],
+  "node_id": [
+    {
+      "seed": "1:localhost",
+      "node_id": 15060
+    },
+    {
+      "seed": "1234:example-host",
+      "node_id": 18839
+    },
+    {
+      "seed": "98765:build-runner-07.internal",
+      "node_id": 27222
+    },
+    {
+      "seed": "42:ünïcødé-host",
+      "node_id": 60667
+    }
   ]
 }

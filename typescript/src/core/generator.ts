@@ -111,7 +111,7 @@ export class Pendulumium {
   static _counter                                  = 0;
   static _totalGenerated                           = 0;
   static _peakPerMs                                = 0;
-  static _nodeId                                   = deriveNodeId();
+  static _nodeId                                   = deriveNodeId() ?? 0;
   static _rollbackCallback: RollbackCallback | null = null;
 
   readonly nodeId: number;

@@ -109,6 +109,22 @@ test("rollback callback is called once and waits for the clock", () => {
     }
 });
 
+// ── sub-ms never drops inside a ms ───────────────────────────────────────────
+
+test("sub-ms holds inside a ms", () => {
+    // the clock can tick over between the two reads, retry until both land in one ms
+    for (let attempt = 0; attempt < 100; attempt++) {
+        const ms                = Date.now();
+        Pendulumium._lastMs     = ms;
+        Pendulumium._lastNsRem  = 999_999;
+        const id                = uuid7();
+        if (toUnixMs(id) !== ms) continue;
+        assert.equal(id.slice(15, 18), "fff");
+        return;
+    }
+    assert.fail("never landed in the same ms");
+});
+
 // ── scoped generator ─────────────────────────────────────────────────────────
 
 test("scoped generator", () => {

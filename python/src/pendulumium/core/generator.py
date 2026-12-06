@@ -43,17 +43,11 @@ from collections.abc import Callable
 from .exceptions import ClockRollbackError
 
 
-def _derive_node_id() -> int:
-  """Derive a 16-bit node ID from the current PID and hostname."""
-  return (
-    int(
-      hashlib.sha256(
-        f"{os.getpid()}:{socket.gethostname()}".encode()
-      ).hexdigest(),
-      16,
-    )
-    & 0xFFFF
-  )
+def _derive_node_id(seed: str | None = None) -> int:
+  """Derive a 16-bit node ID from "<pid>:<hostname>", or from *seed* if given."""
+  if seed is None:
+    seed = f"{os.getpid()}:{socket.gethostname()}"
+  return int(hashlib.sha256(seed.encode()).hexdigest(), 16) & 0xFFFF
 
 
 class Pendulumium:
@@ -170,7 +164,7 @@ class Pendulumium:
     
   
   @staticmethod
-  def _next_slot(last_ms: int, counter: int) -> tuple[int, int, int]:
+  def _next_slot(last_ms: int, last_ns: int, counter: int) -> tuple[int, int, int]:
     """Read the clock and return (ms, ns_rem, counter) for the next ID."""
     # one path for uuid7(), batch() and generate() - rollback rules in spec/README.md
     ms, ns_rem = Pendulumium._now_ns()
@@ -185,6 +179,8 @@ class Pendulumium:
 
     if ms == last_ms:
       counter += 1
+      # sub_ms sits above the sequence, it must not drop inside a ms
+      ns_rem = max(ns_rem, last_ns)
       if counter > 0x3FFF:
         while ms == last_ms:
           time.sleep(1e-6)
@@ -244,7 +240,9 @@ class Pendulumium:
       "019e2c01-6909-7583-800a-8afe60572a94"
     """
     with cls._lock:
-      ms, ns_rem, cls._counter = cls._next_slot(cls._last_ms, cls._counter)
+      ms, ns_rem, cls._counter = cls._next_slot(
+        cls._last_ms, cls._last_ns, cls._counter
+      )
 
       cls._last_ms = ms
       cls._last_ns = ns_rem
@@ -281,7 +279,7 @@ class Pendulumium:
     
     with self._instance_lock:
       ms, ns_rem, self._instance_counter = self._next_slot(
-        self._instance_last_ms, self._instance_counter
+        self._instance_last_ms, self._instance_last_ns, self._instance_counter
       )
 
       self._instance_last_ms = ms

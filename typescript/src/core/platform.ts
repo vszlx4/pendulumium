@@ -88,16 +88,21 @@ export function randomU32(): number {
   return pool[poolIndex++] ?? 0;
 }
 
-/** Derive the 16-bit node ID for this process. */
-export function deriveNodeId(): number {
+/**
+ * Derive the 16-bit node ID from "<pid>:<hostname>", or from *seed* if given.
+ *
+ * Returns undefined for a seed when node:crypto isn't there (browsers).
+ */
+export function deriveNodeId(seed?: string): number | undefined {
   const crypto = proc?.getBuiltinModule?.("node:crypto") as NodeCrypto | undefined;
   const os     = proc?.getBuiltinModule?.("node:os") as NodeOs | undefined;
 
-  if (proc && crypto && os) {
-    const digest = crypto.createHash("sha256").update(`${String(proc.pid)}:${os.hostname()}`).digest();
+  if (crypto && (seed !== undefined || (proc && os))) {
+    const input  = seed ?? `${String(proc?.pid)}:${String(os?.hostname())}`;
+    const digest = crypto.createHash("sha256").update(input).digest();
     return (((digest[30] ?? 0) << 8) | (digest[31] ?? 0)) & 0xffff;
   }
 
   // no pid or hostname (browsers), spec says 16 random bits per load
-  return randomU32() & 0xffff;
+  return seed === undefined ? randomU32() & 0xffff : undefined;
 }

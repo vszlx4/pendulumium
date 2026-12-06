@@ -616,6 +616,8 @@ SELECT * FROM events WHERE id BETWEEN '01930000-...' AND '0197ffff-...'
 
 ### TypeScript integration
 
+If your frontend makes or reads IDs itself, use the native TypeScript package in [`typescript/`](../typescript/). It exports this same type and builds the same bits.
+
 #### `emit_types(*, print_output=True) -> str`
 
 Emit a TypeScript branded `UUIDv7` type definition. The emitted code uses TypeScript's type branding pattern to enforce UUID v7 validity at compile time — a plain `string` cannot be passed where a `UUIDv7` is expected without an explicit cast, with zero runtime overhead.

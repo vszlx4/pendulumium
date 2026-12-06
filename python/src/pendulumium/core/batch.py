@@ -46,7 +46,9 @@ def batch(n: int, *, as_string: bool = True, formatted: bool = True) -> list[int
 
   with gen._lock:
     for _ in range(n):
-      ms, ns_rem, gen._counter = gen._next_slot(gen._last_ms, gen._counter)
+      ms, ns_rem, gen._counter = gen._next_slot(
+        gen._last_ms, gen._last_ns, gen._counter
+      )
 
       gen._last_ms          = ms
       gen._last_ns          = ns_rem
