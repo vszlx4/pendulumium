@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every tests/test_*.py script; fails on a non-zero exit or any ✗ line.
+# tests/run.sh - run every tests/test_*.py script, fail on a non-zero exit or any ✗ line
 set -u
 cd "$(dirname "$0")/.." || exit 1
 py="${PYTHON:-python3}"
