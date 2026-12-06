@@ -8,9 +8,6 @@ from __future__ import annotations
 
 import datetime
 
-from ..core.exceptions import InvalidUUIDError
-from ..inspection.validator import is_v7
-
 
 def _boundary(ts_ms: int, high: bool) -> str:
   """
@@ -47,7 +44,9 @@ def _boundary(ts_ms: int, high: bool) -> str:
   return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:]}"
 
 
-def sql_range(start: datetime.datetime | int, end: datetime.datetime | int) -> tuple[str, str]:
+def sql_range(
+  start: datetime.datetime | int, end: datetime.datetime | int
+) -> tuple[str, str]:
   """
   Return UUID v7 boundary values for a SQL BETWEEN query.
 

@@ -40,8 +40,10 @@ def compare(a: str, b: str) -> int:
     -1
   """
   ia, ib = _to_int(a), _to_int(b)
-  if ia < ib: return -1
-  if ia > ib: return +1
+  if ia < ib:
+    return -1
+  if ia > ib:
+    return +1
   return 0
 
 def sort(uuids: list[str], *, reverse: bool = False) -> list[str]:

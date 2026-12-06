@@ -52,6 +52,10 @@ src         = ["src"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# re-export order and aligned import columns are deliberate
+"__init__.py" = ["I001"]
+
 [tool.mypy]
 strict                 = true
 python_version         = "3.10"

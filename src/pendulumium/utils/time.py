@@ -9,12 +9,13 @@ utils/time.py - time-based utilities for UUID v7 strings.
 """
 
 from __future__ import annotations
-from typing import cast
 
 import datetime
 import secrets
+from typing import cast
 
 from ..inspection.decoder import decode
+
 
 def _to_ms(t: datetime.datetime | int) -> int:
   """
@@ -71,7 +72,9 @@ def age(uuid: str) -> datetime.timedelta:
   return datetime.timedelta(milliseconds=now_ms - cast(int, ts_ms))
 
 
-def between(uuid: str, start: datetime.datetime | int, end: datetime.datetime | int) -> bool:
+def between(
+  uuid: str, start: datetime.datetime | int, end: datetime.datetime | int
+) -> bool:
   """
   Return True if the UUID v7 was created within [start, end] inclusive.
 
@@ -184,7 +187,9 @@ def from_unix_ms(ms: int) -> str:
   return _assemble(ms)
 
 
-def between_times(start: datetime.datetime | int, end: datetime.datetime | int, n: int) -> list[str]:
+def between_times(
+  start: datetime.datetime | int, end: datetime.datetime | int, n: int
+) -> list[str]:
   """
   Generate *n* UUIDs with timestamps evenly distributed across [start, end].
 

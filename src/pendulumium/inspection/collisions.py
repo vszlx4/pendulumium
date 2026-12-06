@@ -6,8 +6,8 @@ inspection/collisions.py - duplicate detection for UUID v7 lists.
 
 from __future__ import annotations
 
-from .validator import is_v7
 from ..core.exceptions import InvalidUUIDError
+from .validator import is_v7
 
 
 def check_collisions(uuids: list[str]) -> dict[str, object]:

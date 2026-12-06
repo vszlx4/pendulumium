@@ -21,7 +21,7 @@ from __future__ import annotations
 import datetime
 
 from ..core.exceptions import InvalidUUIDError
-from .validator import is_valid, is_v7
+from .validator import is_v7, is_valid
 
 
 def _validate_v7(uuid: str) -> int:
