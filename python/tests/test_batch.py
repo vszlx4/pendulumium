@@ -3,7 +3,7 @@
 import sys
 sys.path.insert(0, "src")
 
-from pendulumium import uuid7, batch, is_v7
+from pendulumium import uuid7, batch, is_v7, Pendulumium
 from pendulumium.inspection.compare import _to_int
 
 results = []
@@ -56,6 +56,15 @@ all_ids = [before] + [str(i) for i in mid] + [after]
 all_ints = [_to_int(i) for i in all_ids]
 
 check("batch: orders correctly with uuid7()", all_ints == sorted(all_ints))
+
+# ── stats() ───────────────────────────────────────────────────────────────────
+
+before = Pendulumium.stats()
+batch(25)
+after  = Pendulumium.stats()
+
+check("batch: counts toward total_generated", after["total_generated"] == before["total_generated"] + 25)
+check("batch: moves last_ms forward",         after["last_ms"] >= before["last_ms"])
 
 # ── edge cases ────────────────────────────────────────────────────────────────
 

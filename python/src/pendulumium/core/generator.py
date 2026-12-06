@@ -24,8 +24,8 @@ Collision resistance:
 
 Caveats:
   1. Counter overflow: >16_383 IDs/ms spins until the next millisecond.
-  2. Clock rollback: raises RuntimeError by default; register on_clock_rollback()
-     to handle gracefully instead.
+  2. Clock rollback: raises ClockRollbackError (a RuntimeError) by default;
+     register on_clock_rollback() to handle gracefully instead.
   3. Node ID collisions: PID+hostname hash may collide in containerized, k8s,
      or serverless environments — use Pendulumium(node_id=...) for explicit control.
   4. Fork safety: node ID is cached at class load; child processes must call
@@ -39,6 +39,8 @@ import socket
 import threading
 import time
 from collections.abc import Callable
+
+from .exceptions import ClockRollbackError
 
 
 def _derive_node_id() -> int:
@@ -121,7 +123,7 @@ class Pendulumium:
     """
     Register a callback invoked on clock rollback instead of raising.
 
-    By default, a clock rollback raises RuntimeError. Registering a
+    By default, a clock rollback raises ClockRollbackError. Registering a
     callback overrides that — the callback is called with (last_ms,
     current_ms) and the generator spin-waits until the clock recovers,
     keeping IDs monotonic without crashing.
@@ -168,6 +170,33 @@ class Pendulumium:
     
   
   @staticmethod
+  def _next_slot(last_ms: int, counter: int) -> tuple[int, int, int]:
+    """Read the clock and return (ms, ns_rem, counter) for the next ID."""
+    # one path for uuid7(), batch() and generate() - rollback rules in spec/README.md
+    ms, ns_rem = Pendulumium._now_ns()
+
+    if ms < last_ms:
+      callback = Pendulumium._rollback_callback
+      if callback is None:
+        raise ClockRollbackError(last_ms, ms)
+      callback(last_ms, ms)
+      while ms < last_ms:
+        ms, ns_rem = Pendulumium._now_ns()
+
+    if ms == last_ms:
+      counter += 1
+      if counter > 0x3FFF:
+        while ms == last_ms:
+          time.sleep(1e-6)
+          ms, ns_rem = Pendulumium._now_ns()
+        counter = 0
+    else:
+      counter = 0
+
+    return ms, ns_rem, counter
+
+
+  @staticmethod
   def _build(
     ms: int, ns_rem: int, seq: int, node: int, entropy: int | None = None
   ) -> int:
@@ -208,35 +237,15 @@ class Pendulumium:
                  ignored when as_string is False.
 
     Raises:
-      RuntimeError - on clock rollback (unless on_clock_rollback() is set).
+      ClockRollbackError - on clock rollback (unless on_clock_rollback() is set).
     
     Example:
       >>> uuid7()
       "019e2c01-6909-7583-800a-8afe60572a94"
     """
     with cls._lock:
-      ms, ns_rem = cls._now_ns()
+      ms, ns_rem, cls._counter = cls._next_slot(cls._last_ms, cls._counter)
 
-      if ms < cls._last_ms:
-        if cls._rollback_callback is not None:
-          cls._rollback_callback(cls._last_ms, ms)
-          while ms < cls._last_ms:
-            ms, ns_rem = cls._now_ns()
-        else:
-          raise RuntimeError(
-            f"[!] Clock moved backwards: last={cls._last_ms} now={ms}"
-          )
-        
-      if ms == cls._last_ms:
-        cls._counter += 1
-        if cls._counter > 0x3FFF:
-          while ms == cls._last_ms:
-            ms, ns_rem = cls._now_ns()
-            time.sleep(1e-6)
-          cls._counter = 0
-      else:
-        cls._counter = 0
-      
       cls._last_ms = ms
       cls._last_ns = ns_rem
       cls._total_generated += 1
@@ -259,6 +268,9 @@ class Pendulumium:
                  if False, returns a 128-bit integer.
       formatted: if True (default), inserts RFC hyphens (8-4-4-4-12).
 
+    Raises:
+      ClockRollbackError - on clock rollback (unless on_clock_rollback() is set).
+
     Example:
       >>> gen = Pendulumium(node_id=0xAB12)
       >>> gen.generate()
@@ -268,18 +280,10 @@ class Pendulumium:
            else _derive_node_id()
     
     with self._instance_lock:
-      ms, ns_rem = self._now_ns()
+      ms, ns_rem, self._instance_counter = self._next_slot(
+        self._instance_last_ms, self._instance_counter
+      )
 
-      if ms == self._instance_last_ms:
-        self._instance_counter += 1
-        if self._instance_counter > 0x3FFF:
-          while ms == self._instance_last_ms:
-            ms, ns_rem = self._now_ns()
-            time.sleep(1e-6)
-          self._instance_counter = 0
-      else:
-        self._instance_counter = 0
-      
       self._instance_last_ms = ms
       self._instance_last_ns = ns_rem
 

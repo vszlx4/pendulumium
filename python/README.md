@@ -727,7 +727,7 @@ Scoped generators do not share state with the class-level `uuid7()` function, so
 
 ### Clock rollback handling
 
-By default, if the system clock moves backwards (NTP sync, VM clock drift, manual change), `uuid7()` raises `RuntimeError` to prevent out-of-order IDs from being silently issued.
+By default, if the system clock moves backwards (NTP sync, VM clock drift, manual change), `uuid7()`, `batch()`, `stream()` and `Pendulumium(...).generate()` raise `ClockRollbackError` (a `RuntimeError` subclass, so old `except RuntimeError` blocks still catch it) to prevent out-of-order IDs from being silently issued.
 
 For long-running services where a hard crash is unacceptable, register a callback instead. The generator will call your callback, then spin-wait until the clock recovers — IDs remain monotonic and your service keeps running.
 
@@ -771,7 +771,7 @@ stats = Pendulumium.stats()
 
 **Counter overflow** — the sequence counter is 14 bits, giving 16,384 unique slots per millisecond. If more than 16,383 IDs are generated in a single millisecond, the generator spin-waits (sleeping ~1 µs at a time) until the clock ticks to the next millisecond. This keeps IDs monotonic but introduces latency. Use `batch()` or `stream()` for high-volume generation to minimize lock contention.
 
-**Clock rollback** — if the system clock moves backwards (NTP sync, VM migration, manual change), monotonicity is broken by default with a `RuntimeError`. Register `on_clock_rollback()` to handle this gracefully in production.
+**Clock rollback** — if the system clock moves backwards (NTP sync, VM migration, manual change), monotonicity is broken by default with a `ClockRollbackError`. Register `on_clock_rollback()` to handle this gracefully in production.
 
 **Node ID collisions** — the node ID is derived from `SHA-256(PID:hostname)`, truncated to 16 bits. In containerized, Kubernetes, or serverless environments where many processes share the same hostname and PID namespace, collisions are possible. Use `Pendulumium(node_id=...)` to assign explicit, non-overlapping node IDs.
 

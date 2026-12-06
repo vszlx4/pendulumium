@@ -11,7 +11,6 @@ and guaranteeing monotonic ordering across the whole batch.
 from __future__ import annotations
 
 import secrets
-import time
 
 from .generator import Pendulumium
 
@@ -31,7 +30,8 @@ def batch(n: int, *, as_string: bool = True, formatted: bool = True) -> list[int
     List of UUIDs in chronological order.
 
   Raises:
-    ValueError - if n < 1.
+    ValueError         - if n < 1.
+    ClockRollbackError - on clock rollback (unless on_clock_rollback() is set).
 
   Example:
     >>> ids = batch(1000)
@@ -42,43 +42,27 @@ def batch(n: int, *, as_string: bool = True, formatted: bool = True) -> list[int
     raise ValueError(f"n must be >= 1, got {n}.")
 
   results: list[int | str] = []
+  gen = Pendulumium
 
-  with Pendulumium._lock:
+  with gen._lock:
     for _ in range(n):
-      ms, ns_rem = Pendulumium._now_ns()
+      ms, ns_rem, gen._counter = gen._next_slot(gen._last_ms, gen._counter)
 
-      if ms == Pendulumium._last_ms:
-        Pendulumium._counter += 1
-        if Pendulumium._counter > 0x3FFF:
-          while ms == Pendulumium._last_ms:
-            ms, ns_rem = Pendulumium._now_ns()
-            time.sleep(1e-6)
-          Pendulumium._counter = 0
-      else:
-        if ms < Pendulumium._last_ms:
-          raise RuntimeError(
-            f"[!] Clock moved backwards: last={Pendulumium._last_ms} now={ms}"
-          )
-        Pendulumium._counter = 0
+      gen._last_ms          = ms
+      gen._last_ns          = ns_rem
+      gen._total_generated += 1
+      gen._peak_per_ms      = max(gen._peak_per_ms, gen._counter)
 
-      Pendulumium._last_ms = ms
-      Pendulumium._last_ns = ns_rem
-
-      ts      = ms & ((1 << 48) - 1)
-      sub_ms  = (ns_rem * 0xFFF) // 999_999
-      seq     = Pendulumium._counter & 0x3FFF
-      node    = Pendulumium._node_id
-      entropy = secrets.randbits(32)
-
+      # assembly inlined, a _build() + _format() call per ID costs ~15% here
       uuid_int = (
-          (ts      << 80)
-        | (0x7     << 76)
-        | (sub_ms  << 64)
-        | (0b10    << 62)
-        | (seq     << 48)
-        | (node    << 32)
-        | entropy
-      ) & ((1 << 128) - 1)
+          ((ms & 0xFFFF_FFFF_FFFF)            << 80)
+        | (0x7                                << 76)
+        | (((ns_rem * 0xFFF) // 999_999)      << 64)
+        | (0b10                               << 62)
+        | (gen._counter                       << 48)
+        | (gen._node_id                       << 32)
+        | secrets.randbits(32)
+      )
 
       if not as_string:
         results.append(uuid_int)
