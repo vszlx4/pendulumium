@@ -1,0 +1,35 @@
+# .github/dependabot.yml - weekly grouped updates, PRs land on dev (default branch)
+# every language folder gets its own entry: pip for python/, npm for typescript/
+version: 2
+
+updates:
+  - package-ecosystem: pip
+    # moves to /python with the monorepo split
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # skip releases younger than a week, auto-merge trusts these
+    cooldown:
+      default-days: 7
+    labels: [chore, "area: tooling", "lang: python"]
+    groups:
+      python:
+        update-types: [minor, patch]
+        patterns: ["*"]
+      python-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    labels: [chore, "area: tooling"]
+    groups:
+      actions:
+        update-types: [minor, patch]
+        patterns: ["*"]
