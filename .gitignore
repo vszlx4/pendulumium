@@ -217,3 +217,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local context and Claude Code config (never committed)
+CLAUDE.md
+COMMITTING.md
+CODEBASE_MAP.md
+PROJECT_STATE.md
+SESSION_HISTORY.md
+.claude/
+
+# Secrets
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local owner-only scripts
+/scripts/
