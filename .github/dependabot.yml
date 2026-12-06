@@ -28,6 +28,10 @@ updates:
     cooldown:
       default-days: 7
     labels: [chore, "area: tooling", "lang: typescript"]
+    # node types stay on the oldest node in the CI matrix (22), not the newest release
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       typescript:
         update-types: [minor, patch]
