@@ -168,10 +168,13 @@ class Pendulumium:
     
   
   @staticmethod
-  def _build(ms: int, ns_rem: int, seq: int, node: int) -> int:
+  def _build(
+    ms: int, ns_rem: int, seq: int, node: int, entropy: int | None = None
+  ) -> int:
     """Assemble a 128-bit UUID v7 integer from its constituent fields."""
     ts     = ms & ((1 << 48) - 1)
     sub_ms = (ns_rem * 0xFFF) // 999_999
+    rand   = secrets.randbits(32) if entropy is None else entropy & 0xFFFF_FFFF
 
     return (
       (ts     << 80)
@@ -180,7 +183,7 @@ class Pendulumium:
       | (0b10   << 62)
       | (seq    << 48)
       | (node   << 32)
-      | secrets.randbits(32)
+      | rand
     ) & ((1 << 128) - 1)
   
 
