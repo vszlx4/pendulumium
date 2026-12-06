@@ -5,5 +5,5 @@ Closes #
 ## How I verified it
 
 - [ ] `ruff check src && mypy src`
-- [ ] `scripts/test.sh`
+- [ ] `tests/run.sh`
 - [ ] `python -m build`

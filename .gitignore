@@ -231,3 +231,6 @@ SESSION_HISTORY.md
 !.env.example
 *.pem
 *.key
+
+# Local owner-only scripts
+/scripts/
