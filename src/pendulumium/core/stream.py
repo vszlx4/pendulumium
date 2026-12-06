@@ -9,12 +9,14 @@ making it suitable for large volumes or indefinite generation loops.
 
 from __future__ import annotations
 
-from typing import Iterator
+from collections.abc import Iterator
 
 from .generator import Pendulumium
 
 
-def stream(n: int | None = None, *, as_string: bool = True, formatted: bool = True) -> Iterator[int | str]:
+def stream(
+  n: int | None = None, *, as_string: bool = True, formatted: bool = True
+) -> Iterator[int | str]:
   """
   Lazily yield UUID v7 values one at a time.
 

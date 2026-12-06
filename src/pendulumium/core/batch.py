@@ -41,7 +41,7 @@ def batch(n: int, *, as_string: bool = True, formatted: bool = True) -> list[int
   if n < 1:
     raise ValueError(f"n must be >= 1, got {n}.")
 
-  results = []
+  results: list[int | str] = []
 
   with Pendulumium._lock:
     for _ in range(n):

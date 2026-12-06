@@ -3,9 +3,9 @@ inspection/pretty.py - human-readable UUID v7 breakdown for terminal output.
 """
 
 from __future__ import annotations
-from typing import cast
 
 import datetime
+from typing import cast
 
 from .decoder import decode
 
@@ -50,10 +50,11 @@ def pretty(uuid: str, *, print_output: bool = True) -> dict[str, object]:
   entropy   = cast(int, info["entropy"])
 
   sub_ms_us = sub_ms_ns // 1_000
+  stamp     = dt.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
 
   if print_output:
     print(f"\n  {uuid}\n")
-    print(f"  {'timestamp':<12} {dt.strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]} UTC  ({ts_ms} ms)")
+    print(f"  {'timestamp':<12} {stamp} UTC  ({ts_ms} ms)")
     print(f"  {'sub-ms':<12} ~{sub_ms_us} µs into that millisecond")
     print(f"  {'version':<12} {version}")
     print(f"  {'variant':<12} {variant}")

@@ -11,7 +11,7 @@ Quick start:
   from pendulumium import uuid7, decode, to_datetime, batch, stream
 
   uid = uuid7()                    # "019e2c01-6909-7583-800a-8afe60572a94"
-  decode(uid)                      # full field breakdown — timestamp, node, entropy, etc.
+  decode(uid)                      # all fields — timestamp, node, entropy, etc.
   to_datetime(uid)                 # datetime(2026, ..., tzinfo=UTC)
   batch(1_000)                     # 1000 monotonic UUIDs in one call
   for uid in stream():             # lazy infinite iterator
@@ -76,7 +76,13 @@ from .inspection.pretty     import pretty
 from .inspection.collisions import check_collisions
 from .inspection.gaps       import find_gaps
 from .utils.convert         import to_hex, to_int, to_bytes, from_int, from_bytes
-from .utils.time            import age, between, from_datetime, from_unix_ms, between_times
+from .utils.time            import (
+  age,
+  between,
+  from_datetime,
+  from_unix_ms,
+  between_times
+)
 from .utils.sql             import sql_range
 from .utils.types           import emit_types
 from .                      import bench

@@ -6,10 +6,12 @@ inspection/gaps.py - time gap detection for sorted UUID v7 lists.
 
 from __future__ import annotations
 
-from ..core.exceptions import InvalidUUIDError
-from .validator import is_v7
-from .decoder import decode
 from typing import cast
+
+from ..core.exceptions import InvalidUUIDError
+from .decoder import decode
+from .validator import is_v7
+
 
 def find_gaps(uuids: list[str], threshold_ms: int = 1_000) -> dict[str, object]:
   """

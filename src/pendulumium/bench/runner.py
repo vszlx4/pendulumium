@@ -8,12 +8,12 @@ bench/runner.py - benchmarking and profiling for pendulumium.
 from __future__ import annotations
 
 import time as _time
-
-from ..core.generator import Pendulumium
-from ..core.batch import batch
-from ..inspection.decoder import decode
-from ..inspection.collisions import check_collisions
 from typing import cast
+
+from ..core.batch import batch
+from ..core.generator import Pendulumium
+from ..inspection.collisions import check_collisions
+from ..inspection.decoder import decode
 
 
 def run(n: int = 100_000, *, verbose: bool = True) -> dict[str, object]:
@@ -58,7 +58,7 @@ def run(n: int = 100_000, *, verbose: bool = True) -> dict[str, object]:
   gen_per_second = int(n / (gen_end - gen_start))
 
   batch_start      = _time.perf_counter()
-  batch_ids        = batch(n)
+  batch(n)
   batch_end        = _time.perf_counter()
   batch_time_ms    = (batch_end - batch_start) * 1_000
   batch_per_second = int(n / (batch_end - batch_start))
@@ -88,9 +88,10 @@ def run(n: int = 100_000, *, verbose: bool = True) -> dict[str, object]:
 
   if verbose:
     print(f"\n  pendulumium benchmark — {n:,} IDs\n")
-    print(f"  {'generation':<24} {gen_time_ms:>10.2f} ms   {gen_per_second:>12,} IDs/sec")
-    print(f"  {'batch generation':<24} {batch_time_ms:>10.2f} ms   {batch_per_second:>12,} IDs/sec")
-    print(f"  {'decode':<24} {decode_time_ms:>10.2f} ms   {decode_per_second:>12,} IDs/sec")
+    row = "  {:<24} {:>10.2f} ms   {:>12,} IDs/sec"
+    print(row.format("generation", gen_time_ms, gen_per_second))
+    print(row.format("batch generation", batch_time_ms, batch_per_second))
+    print(row.format("decode", decode_time_ms, decode_per_second))
     print(f"  {'collisions':<24} {collisions:>10}")
     print(f"  {'batch speedup':<24} {batch_per_second / gen_per_second:>10.2f}x")
     print()

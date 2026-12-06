@@ -1,9 +1,9 @@
 """
 core/generator.py - UUID v7 generator.
 
-  uuid7()                         - generate a single UUID v7 (class-level, shared state)
+  uuid7()                         - generate one UUID v7 (class-level, shared state)
   Pendulumium(node_id)            - scoped generator with explicit node ID
-  Pendulumium.generate()          - generate a single UUID v7 (instance-level, isolated state)
+  Pendulumium.generate()          - generate one UUID v7 (per-instance, isolated state)
   Pendulumium.stats()             - snapshot of current generator state
   Pendulumium.on_clock_rollback() - register a callback for clock rollback events
 
@@ -32,13 +32,12 @@ Caveats:
      _derive_node_id() to reinitialize after os.fork().
 """
 
-import time
-import os
-import socket
 import hashlib
+import os
 import secrets
+import socket
 import threading
-
+import time
 from collections.abc import Callable
 
 
