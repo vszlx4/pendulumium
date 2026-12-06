@@ -9,14 +9,14 @@ from pendulumium.core.exceptions import InvalidUUIDError
 results = []
 
 def check(name: str, val: bool) -> None:
-  results.append(("✓" if val else "✗", name))
+    results.append(("✓" if val else "✗", name))
 
 def raises(fn, *args) -> bool:
-  try:
-    fn(*args)
-    return False
-  except InvalidUUIDError:
-    return True
+    try:
+        fn(*args)
+        return False
+    except InvalidUUIDError:
+        return True
 
 # ── compare() ─────────────────────────────────────────────────────────────────
 
@@ -64,4 +64,4 @@ check("sort: error on invalid item",     raises(sort, [ids[0], "not-a-uuid"]))
 passed = sum(1 for m, _ in results if m == "✓")
 print(f"\n  test_compare: {passed}/{len(results)} passed\n")
 for mark, name in results:
-  print(f"  {mark}  {name}")
+    print(f"  {mark}  {name}")
