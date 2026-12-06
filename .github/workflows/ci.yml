@@ -12,6 +12,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# python jobs keep their names, branch protection requires them
+defaults:
+  run:
+    working-directory: python
+
 jobs:
   check:
     name: check
