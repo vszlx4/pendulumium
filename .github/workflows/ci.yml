@@ -16,7 +16,7 @@ jobs:
   check:
     name: check
     runs-on: ubuntu-latest
-    # Non-blocking until #2 lands.
+    # non-blocking until #2 lands
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7
