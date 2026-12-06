@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pendulumium"
-version = "3.0.0"
+version = "3.0.1"
 description = "UUID v7 generator - time-sorted, nanosecond-precise, collision-resistant"
 readme = "README.md"
 license = { file = "LICENSE" }
