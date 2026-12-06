@@ -1,8 +1,6 @@
 # Security
 
-Found a vulnerability in pendulumium? Please don't open a public issue for it.
-
-Report it privately instead: [report a vulnerability](https://github.com/vszlx4/pendulumium/security/advisories/new). I'll get back to you within a few days, fix it, and credit you in the advisory unless you'd rather stay anonymous.
+Found a vulnerability in pendulumium? Open a regular [bug report](https://github.com/vszlx4/pendulumium/issues/new/choose), public is fine. If you'd rather keep it quiet until it's fixed, [report it privately](https://github.com/vszlx4/pendulumium/security/advisories/new) instead. Either way I'll fix it and credit you.
 
 ## Supported versions
 
