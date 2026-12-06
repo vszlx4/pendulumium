@@ -1,4 +1,4 @@
-"""Tests for inspection/validator.py — is_valid() and is_v7()."""
+"""Tests for inspection/validator.py - is_valid() and is_v7()."""
 
 import sys
 sys.path.insert(0, "src")
@@ -8,7 +8,7 @@ from pendulumium import uuid7, is_valid, is_v7
 results = []
 
 def check(name: str, val: bool) -> None:
-  results.append(("✓" if val else "✗", name))
+    results.append(("✓" if val else "✗", name))
 
 # ── is_valid() ────────────────────────────────────────────────────────────────
 
@@ -37,7 +37,7 @@ check("is_v7: rejects v1 UUID",                  not is_v7("6ba7b810-9dad-11d1-8
 check("is_v7: rejects all zeros",                not is_v7("00000000-0000-0000-0000-000000000000"))
 check("is_v7: rejects wrong variant",            not is_v7("019e2c01-6909-7000-c00a-8afe60572a94"))
 
-# ── consistency between is_valid and is_v7 ───────────────────────────────────
+# ── consistency between is_valid and is_v7 ────────────────────────────────────
 
 # anything is_v7 approves must also pass is_valid
 check("consistency: is_v7 implies is_valid",     is_valid(uid) if is_v7(uid) else True)
@@ -47,4 +47,4 @@ check("consistency: is_v7 implies is_valid",     is_valid(uid) if is_v7(uid) els
 passed = sum(1 for m, _ in results if m == "✓")
 print(f"\n  test_validator: {passed}/{len(results)} passed\n")
 for mark, name in results:
-  print(f"  {mark}  {name}")
+    print(f"  {mark}  {name}")

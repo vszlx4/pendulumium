@@ -72,7 +72,7 @@ check("from_bytes: error on 15 bytes",   raises_value(from_bytes, b"\x00" * 15))
 check("from_bytes: error on 17 bytes",   raises_value(from_bytes, b"\x00" * 17))
 check("from_bytes: error on empty",      raises_value(from_bytes, b""))
 
-# ── cross-function consistency ─────────────────────────────────────────────────
+# ── cross-function consistency ────────────────────────────────────────────────
 
 check("consistency: hex -> int matches to_int",       int(to_hex(uid), 16) == to_int(uid))
 check("consistency: bytes -> int matches to_int",     int.from_bytes(to_bytes(uid), 'big') == to_int(uid))

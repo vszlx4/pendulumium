@@ -1,4 +1,4 @@
-"""Tests for inspection/decoder.py — decode(), to_datetime(), to_unix_ms()."""
+"""Tests for inspection/decoder.py - decode(), to_datetime(), to_unix_ms()."""
 
 import sys
 import time
