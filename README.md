@@ -13,6 +13,8 @@ The full Python docs live in [`python/README.md`](python/README.md).
 
 ## Bit layout
 
+The full contract, generator rules and shared test vectors are in [`spec/`](spec/).
+
 ```
 [127:80]  48 bits  Unix timestamp in milliseconds
 [79:76]    4 bits  version = 7
@@ -26,6 +28,7 @@ The full Python docs live in [`python/README.md`](python/README.md).
 ## Repo layout
 
 ```
+spec/         bit layout, generator rules, vectors.json every language tests against
 python/       python package (pyproject, src, tests)
 .github/      CI, security scanning, issue and PR templates
 ```
