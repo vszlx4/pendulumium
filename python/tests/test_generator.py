@@ -153,6 +153,23 @@ check("rollback: generate() waits for the clock",       to_unix_ms(uid_rb) >= ah
 
 Pendulumium._rollback_callback = None
 
+# ── sub-ms never drops inside a ms ────────────────────────────────────────────
+
+real_now   = Pendulumium._now_ns
+fake_ms    = Pendulumium._now_ns()[0] + 1_000
+fake_reads = iter([(fake_ms, 800_000), (fake_ms, 100_000), (fake_ms + 1, 100_000)])
+Pendulumium._now_ns = staticmethod(lambda: next(fake_reads))  # type: ignore[method-assign]
+
+saved_ms = Pendulumium._last_ms
+ids_ns   = [str(uuid7()) for _ in range(3)]
+Pendulumium._now_ns  = real_now  # type: ignore[method-assign]
+Pendulumium._last_ms = saved_ms
+
+sub_ms_seen = [int(u.replace("-", "")[13:16], 16) for u in ids_ns]
+check("sub-ms: clock stepping back inside a ms keeps sub_ms", sub_ms_seen[1] == sub_ms_seen[0])
+check("sub-ms: ids stay ordered",                             ids_ns == sorted(ids_ns))
+check("sub-ms: next ms reads the clock again",                sub_ms_seen[2] < sub_ms_seen[0])
+
 # ── scoped generator ──────────────────────────────────────────────────────────
 
 gen_a = Pendulumium(node_id=0x1111)

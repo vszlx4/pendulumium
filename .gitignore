@@ -218,6 +218,10 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Node / TypeScript
+node_modules/
+*.tsbuildinfo
+
 # Local context and Claude Code config (never committed)
 CLAUDE.md
 COMMITTING.md

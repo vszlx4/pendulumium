@@ -1,5 +1,5 @@
 # .github/dependabot.yml - weekly grouped updates, PRs land on dev (default branch)
-# every language folder gets its own entry: pip for python/, npm for typescript/
+# every language folder gets its own entry
 version: 2
 
 updates:
@@ -17,6 +17,22 @@ updates:
         update-types: [minor, patch]
         patterns: ["*"]
       python-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /typescript
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    labels: [chore, "area: tooling", "lang: typescript"]
+    groups:
+      typescript:
+        update-types: [minor, patch]
+        patterns: ["*"]
+      typescript-security:
         applies-to: security-updates
         patterns: ["*"]
 
