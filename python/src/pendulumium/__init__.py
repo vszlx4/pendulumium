@@ -5,7 +5,7 @@ Time-sorted, nanosecond-precise, collision-resistant identifiers
 built on the 2024 IETF standard. Zero runtime dependencies.
 
 Install:
-  pip install git+https://github.com/vszlx4/pendulumium.git
+  pip install "git+https://github.com/vszlx4/pendulumium.git@main#subdirectory=python"
 
 Quick start:
   from pendulumium import uuid7, decode, to_datetime, batch, stream

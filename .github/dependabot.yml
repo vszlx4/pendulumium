@@ -4,8 +4,7 @@ version: 2
 
 updates:
   - package-ecosystem: pip
-    # moves to /python with the monorepo split
-    directory: /
+    directory: /python
     schedule:
       interval: weekly
       day: monday
