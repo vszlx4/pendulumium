@@ -2,7 +2,7 @@
 core/exceptions.py - custom exceptions for pendulumium.
 
   PendulumiumError   - base exception for all pendulumium errors
-  ClockRollbackError - raised when the system clock moves backwards
+  ClockRollbackError - raised when the system clock moves backwards (a RuntimeError)
   InvalidUUIDError   - raised when a string is not a valid UUID v7
 """
 
@@ -10,7 +10,7 @@ class PendulumiumError(Exception):
   """Base exception for all pendulumium errors."""
 
 
-class ClockRollbackError(PendulumiumError):
+class ClockRollbackError(PendulumiumError, RuntimeError):
   """Raised when the system clock moves backwards."""
 
   def __init__(self, last_ms: int, current_ms: int) -> None:

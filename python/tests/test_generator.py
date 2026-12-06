@@ -4,7 +4,7 @@ import sys
 import threading
 sys.path.insert(0, "src")
 
-from pendulumium import uuid7, is_v7
+from pendulumium import uuid7, batch, is_v7, to_unix_ms, ClockRollbackError
 from pendulumium.core.generator import Pendulumium
 
 results = []
@@ -17,6 +17,13 @@ def raises_runtime(fn, *args) -> bool:
         fn(*args)
         return False
     except RuntimeError:
+        return True
+
+def raises_rollback(fn) -> bool:
+    try:
+        fn()
+        return False
+    except ClockRollbackError:
         return True
 
 def raises_runtime_or_value(fn, **kwargs) -> bool:
@@ -106,6 +113,45 @@ check("on_clock_rollback: callback registered", Pendulumium._rollback_callback i
 # reset so it doesn't affect other tests
 Pendulumium._rollback_callback = None
 check("on_clock_rollback: can be cleared",      Pendulumium._rollback_callback is None)
+
+# ── clock rollback ────────────────────────────────────────────────────────────
+
+saved_ms = Pendulumium._last_ms
+ahead_ms = Pendulumium._now_ns()[0] + 50
+gen_rb   = Pendulumium(node_id=0x3333)
+
+Pendulumium._last_ms     = ahead_ms
+gen_rb._instance_last_ms = ahead_ms
+
+check("rollback: uuid7() raises ClockRollbackError",    raises_rollback(uuid7))
+check("rollback: batch() raises ClockRollbackError",    raises_rollback(lambda: batch(3)))
+check("rollback: generate() raises ClockRollbackError", raises_rollback(gen_rb.generate))
+check("rollback: error is still a RuntimeError",        issubclass(ClockRollbackError, RuntimeError))
+
+Pendulumium._last_ms = saved_ms
+
+calls: list[tuple[int, int]] = []
+Pendulumium.on_clock_rollback(lambda last, now: calls.append((last, now)))
+
+ahead_ms             = Pendulumium._now_ns()[0] + 20
+Pendulumium._last_ms = ahead_ms
+uid_rb               = str(uuid7())
+check("rollback: uuid7() calls the callback",           len(calls) == 1 and calls[0][0] == ahead_ms)
+check("rollback: uuid7() waits for the clock",          to_unix_ms(uid_rb) >= ahead_ms)
+
+ahead_ms             = Pendulumium._now_ns()[0] + 20
+Pendulumium._last_ms = ahead_ms
+ids_rb               = [str(i) for i in batch(3)]
+check("rollback: batch() calls the callback",           len(calls) == 2)
+check("rollback: batch() waits for the clock",          to_unix_ms(ids_rb[0]) >= ahead_ms)
+
+ahead_ms                 = Pendulumium._now_ns()[0] + 20
+gen_rb._instance_last_ms = ahead_ms
+uid_rb                   = str(gen_rb.generate())
+check("rollback: generate() calls the callback",        len(calls) == 3)
+check("rollback: generate() waits for the clock",       to_unix_ms(uid_rb) >= ahead_ms)
+
+Pendulumium._rollback_callback = None
 
 # ── scoped generator ──────────────────────────────────────────────────────────
 
