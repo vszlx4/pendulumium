@@ -1,0 +1,50 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Python
+        - TypeScript
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, including any error message or traceback.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The smallest code that shows the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and environment
+      placeholder: "pendulumium 3.0.0, Python 3.12, macOS 15 / pendulumium 1.0.0, Node 24, Chrome"
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Checklist that says this is fixed. Leave it if you're unsure; I'll fill it in.
+      value: |
+        - [ ] The steps above no longer reproduce the problem
+        - [ ] A test covers it
+    validations:
+      required: true

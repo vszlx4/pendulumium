@@ -1,0 +1,55 @@
+{
+  "name": "pendulumium",
+  "version": "1.0.0-alpha.1",
+  "description": "UUID v7 generator - time-sorted, nanosecond-precise, collision-resistant",
+  "keywords": [
+    "uuid",
+    "uuid7",
+    "identifier",
+    "time-sorted",
+    "rfc9562",
+    "collision-resistant"
+  ],
+  "license": "MIT",
+  "author": "Ahmed Mughram",
+  "homepage": "https://github.com/vszlx4/pendulumium/tree/main/typescript#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vszlx4/pendulumium.git",
+    "directory": "typescript"
+  },
+  "bugs": "https://github.com/vszlx4/pendulumium/issues",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./bench": {
+      "types": "./dist/bench/runner.d.ts",
+      "default": "./dist/bench/runner.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.16"
+  },
+  "scripts": {
+    "check": "tsc --noEmit && eslint .",
+    "test": "node --test \"test/*.test.ts\"",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

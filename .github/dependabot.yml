@@ -1,0 +1,54 @@
+# .github/dependabot.yml - weekly grouped updates, PRs land on dev (default branch)
+# every language folder gets its own entry
+version: 2
+
+updates:
+  - package-ecosystem: pip
+    directory: /python
+    schedule:
+      interval: weekly
+      day: monday
+    # skip releases younger than a week, auto-merge trusts these
+    cooldown:
+      default-days: 7
+    labels: [chore, "area: tooling", "lang: python"]
+    groups:
+      python:
+        update-types: [minor, patch]
+        patterns: ["*"]
+      python-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /typescript
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    labels: [chore, "area: tooling", "lang: typescript"]
+    # node types stay on the oldest node in the CI matrix (22), not the newest release
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      typescript:
+        update-types: [minor, patch]
+        patterns: ["*"]
+      typescript-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    labels: [chore, "area: tooling"]
+    groups:
+      actions:
+        update-types: [minor, patch]
+        patterns: ["*"]
