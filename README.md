@@ -7,7 +7,7 @@ Each language is a native implementation with its own folder, docs, tests and re
 | Language | Folder | Install | Status |
 |---|---|---|---|
 | Python 3.10+ | [`python/`](python/) | `pip install "git+https://github.com/vszlx4/pendulumium.git@main#subdirectory=python"` | stable, 3.0.1 |
-| TypeScript, Node 20.16+ and browsers | [`typescript/`](typescript/) | not on npm yet, see [`typescript/README.md`](typescript/README.md#install) | 1.0.0-alpha.1, unreleased |
+| TypeScript, Node 20.16+ and browsers | [`typescript/`](typescript/) | not on npm yet, see [`typescript/README.md`](typescript/README.md#install) | alpha, 1.0.0-alpha.1 |
 
 Docs per language: [`python/README.md`](python/README.md), [`typescript/README.md`](typescript/README.md). Name mapping between them: [`spec/README.md`](spec/README.md#api-names).
 

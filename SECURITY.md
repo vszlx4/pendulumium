@@ -9,4 +9,4 @@ Only the latest release of each language gets security fixes.
 | Language   | Supported      |
 |------------|----------------|
 | Python     | latest release |
-| TypeScript | not released   |
+| TypeScript | latest release |
