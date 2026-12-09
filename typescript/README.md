@@ -16,7 +16,11 @@ toDate(id);             // 2026-05-15T14:19:10.473Z
 
 ## Install
 
-Not on npm yet. Until the first release, build it from this folder:
+```bash
+npm install pendulumium@alpha
+```
+
+Alpha for now, hence `@alpha`. Or build it from source:
 
 ```bash
 git clone https://github.com/vszlx4/pendulumium.git
