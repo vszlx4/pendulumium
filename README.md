@@ -9,6 +9,8 @@ Each language is a native implementation with its own folder, docs, tests and re
 | Python 3.10+ | [`python/`](python/) | `pip install "git+https://github.com/vszlx4/pendulumium.git@main#subdirectory=python"` | stable, 3.0.1 |
 | TypeScript, Node 20.16+ and browsers | [`typescript/`](typescript/) | `npm install pendulumium@alpha` | alpha, 1.0.0-alpha.1 |
 
+> This account was called `vszlx4` until December 2026 and is now `mughr4m`. Old links still lead here; use the new name in new ones.
+
 Docs per language: [`python/README.md`](python/README.md), [`typescript/README.md`](typescript/README.md). Name mapping between them: [`spec/README.md`](spec/README.md#api-names).
 
 ## Bit layout
